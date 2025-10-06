@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Estatísticas das Jogadas</title>
+  <style>
+    body { font-family: Arial; text-align: center; padding: 30px; background: #f9f9f9; }
+    .card { background: white; padding: 20px; border-radius: 10px; display: inline-block; margin: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+    h1 { color: #333; }
+    .passe { color: #007BFF; font-size: 22px; }
+    .corrida { color: #28a745; font-size: 22px; }
+  </style>
+</head>
+<body>
+  <h1>📊 Estatísticas de Jogadas</h1>
+  <div class="card">
+    <h2>Total de Jogadas</h2>
+    <p>{{ total }}</p>
+  </div>
+  <div class="card">
+    <h2>🏈 Corridas</h2>
+    <p class="corrida">{{ corrida }} ({{ pct_corrida }}%)</p>
+  </div>
+  <div class="card">
+    <h2>🎯 Passes</h2>
+    <p class="passe">{{ passe }} ({{ pct_passe }}%)</p>
+  </div>
+
+  <br>
+  <a href="/">⬅️ Enviar nova jogada</a>
+</body>
+</html>

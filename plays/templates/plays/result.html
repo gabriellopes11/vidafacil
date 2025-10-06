@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Resultado da Jogada</title>
+  <style>
+    body { font-family: Arial; text-align: center; padding: 50px; background: #f9f9f9; }
+    .resultado { font-size: 28px; margin-top: 30px; }
+    .passe { color: #007BFF; }
+    .corrida { color: #28a745; }
+    a { margin-top: 20px; display: inline-block; text-decoration: none; color: #333; }
+  </style>
+</head>
+<body>
+  <h1>Resultado da Jogada</h1>
+  <p class="resultado {% if play.result == 'passe' %}passe{% else %}corrida{% endif %}">
+    {% if play.result %}
+      🏈 Esta jogada foi classificada como: {{ play.result|title }}
+    {% else %}
+      ⚠️ Não foi possível analisar a jogada
+    {% endif %}
+  </p>
+
+  <a href="/">⬅️ Enviar nova jogada</a> |
+  <a href="{% url 'stats' %}">📊 Ver estatísticas</a>
+</body>
+</html>

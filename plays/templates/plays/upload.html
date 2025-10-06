@@ -1,0 +1,10 @@
+<h1>Upload de Jogada</h1>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Enviar</button>
+</form>
+
+<br>
+<a href="{% url 'stats' %}">📊 Ver estatísticas</a>
+
