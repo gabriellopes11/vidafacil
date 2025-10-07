@@ -2,76 +2,90 @@ import cv2
 import numpy as np
 import os
 from tensorflow.keras.models import Sequential, load_model
-from tensorflow.keras.layers import TimeDistributed, Conv2D, MaxPooling2D, Flatten, LSTM, Dense
-import tensorflow as tf
+from tensorflow.keras.layers import Dense, Flatten, Conv2D, MaxPooling2D
 
-MODEL_PATH = 'plays/play_model.h5'
+MODEL_PATH = os.path.join(os.path.dirname(__file__), 'play_model.h5')
 
-# 1️⃣ Função para extrair frames do vídeo
-def extract_frames(video_path, size=(64, 64), max_frames=20):
+# ===========================================================
+# Função para extrair frames de um vídeo
+# ===========================================================
+def extract_frames(video_path, img_size=(64, 64), max_frames=30):
     cap = cv2.VideoCapture(video_path)
     frames = []
+    success, frame = cap.read()
     count = 0
-    while count < max_frames:
-        ret, frame = cap.read()
-        if not ret:
-            break
-        frame = cv2.resize(frame, size)
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        frames.append(frame / 255.0)
+
+    while success and count < max_frames:
+        frame = cv2.resize(frame, img_size)
+        frame = frame / 255.0  # normaliza
+        frames.append(frame)
+        success, frame = cap.read()
         count += 1
+
     cap.release()
     return np.array(frames)
 
-# 2️⃣ Função para criar o modelo
-def build_model():
-    model = Sequential([
-        TimeDistributed(Conv2D(16, (3,3), activation='relu'), input_shape=(None, 64, 64, 3)),
-        TimeDistributed(MaxPooling2D((2,2))),
-        TimeDistributed(Flatten()),
-        LSTM(32),
-        Dense(2, activation='softmax')
-    ])
-    model.compile(optimizer='adam', loss='sparse_categorical_crossentropy', metrics=['accuracy'])
-    return model
 
-# 3️⃣ Treinar modelo (apenas quando tiver dataset)
-def train_model(dataset_dir='dataset', epochs=10):
+# ===========================================================
+# ETAPA 1 — TREINAR O MODELO COM VÍDEOS
+# ===========================================================
+def train_model(dataset_dir, epochs=10):
+    classes = ['passe', 'corrida']
     X, y = [], []
 
-    for label, cls in enumerate(['passe', 'corrida']):
-        path = os.path.join(dataset_dir, cls)
-        for file in os.listdir(path):
-            if file.endswith('.mp4'):
-                video_path = os.path.join(path, file)
+    # verifica se há pelo menos 1 vídeo por classe
+    for idx, cls in enumerate(classes):
+        folder = os.path.join(dataset_dir, cls)
+        if not os.path.exists(folder) or len(os.listdir(folder)) == 0:
+            raise ValueError(f"🚨 A pasta '{cls}' está vazia ou não existe. Adicione pelo menos 1 vídeo em '{folder}'.")
+
+        for video_file in os.listdir(folder):
+            if video_file.endswith('.mp4'):
+                video_path = os.path.join(folder, video_file)
                 frames = extract_frames(video_path)
-                if len(frames) == 0:
+                if frames.shape[0] == 0:
                     continue
-                X.append(frames)
-                y.append(label)
+                X.append(np.mean(frames, axis=0))  # média dos frames
+                y.append(idx)
+
+    if len(X) == 0:
+        raise ValueError("Não há frames válidos para treinar. Adicione vídeos corretos.")
 
     X = np.array(X)
     y = np.array(y)
+    y = np.eye(len(classes))[y]  # one-hot encoding
 
-    model = build_model()
-    model.fit(X, y, epochs=epochs, batch_size=2, validation_split=0.2)
+    # criar o modelo
+    model = Sequential([
+        Conv2D(32, (3, 3), activation='relu', input_shape=(64, 64, 3)),
+        MaxPooling2D((2, 2)),
+        Conv2D(64, (3, 3), activation='relu'),
+        MaxPooling2D((2, 2)),
+        Flatten(),
+        Dense(64, activation='relu'),
+        Dense(len(classes), activation='softmax')
+    ])
+
+    model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
+    model.fit(X, y, epochs=epochs, batch_size=1)
     model.save(MODEL_PATH)
-    return model
+    print(f"✅ Modelo salvo em {MODEL_PATH}")
 
-# 4️⃣ Função para carregar ou criar modelo
-def get_model():
-    if os.path.exists(MODEL_PATH):
-        return load_model(MODEL_PATH)
-    else:
-        return build_model()
 
-# 5️⃣ Função de predição para usar no Django
+# ===========================================================
+# ETAPA 2 — FAZER PREDIÇÃO DE UM VÍDEO
+# ===========================================================
 def predict_play_type(video_path):
-    model = get_model()
+    if not os.path.exists(MODEL_PATH):
+        return "Modelo não encontrado. Treine o modelo primeiro."
+
+    model = load_model(MODEL_PATH)
     frames = extract_frames(video_path)
-    if len(frames) == 0:
-        return 'indefinido'
-    frames = np.expand_dims(frames, axis=0)
-    pred = model.predict(frames)
-    label = np.argmax(pred)
-    return 'passe' if label == 0 else 'corrida'
+    if frames.shape[0] == 0:
+        return "Vídeo sem frames válidos."
+
+    avg_frame = np.mean(frames, axis=0).reshape(1, 64, 64, 3)
+    prediction = model.predict(avg_frame)
+    label = np.argmax(prediction)
+    classes = ['corrida', 'passe']
+    return classes[label]
