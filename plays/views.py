@@ -1,21 +1,36 @@
 from django.shortcuts import render, redirect
+from django.db.models import Count
 from .forms import PlayForm
 from .models import Play
-from .ai_model import predict_play_type  # função que faremos já já
+from .ai_model import predict_play_type
+import os
+from django.conf import settings
+
 
 def upload_video(request):
     if request.method == 'POST':
-        form = PlayForm(request.POST, request.FILES)
-        if form.is_valid():
-            play = form.save(commit=False)
-            play.result = predict_play_type(play.video.path)  # usa o novo modelo
+        # recebe múltiplos vídeos do formulário
+        videos = request.FILES.getlist('video')
+
+        results = []
+        for video in videos:
+            # cria uma instância Play para cada vídeo
+            play = Play(video=video)
+            play.save()  # salva primeiro para gerar o caminho do arquivo
+
+            # faz a predição usando o modelo IA
+            play.result = predict_play_type(play.video.path)
             play.save()
-            return render(request, 'plays/result.html', {'play': play})
-    else:
-        form = PlayForm()
+
+            results.append(play)
+
+        # renderiza a página de resultados com todos os vídeos
+        return render(request, 'plays/result.html', {'plays': results})
+
+    # se for GET, mostra o formulário
+    form = PlayForm()
     return render(request, 'plays/upload.html', {'form': form})
 
-    from django.db.models import Count
 
 def stats(request):
     total = Play.objects.count()
@@ -36,6 +51,3 @@ def stats(request):
     }
 
     return render(request, 'plays/stats.html', context)
-
-
-# Create your views here.

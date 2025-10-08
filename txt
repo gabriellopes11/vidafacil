@@ -1,2 +1,6 @@
 pip install opencv-python
 pip install tensorflow==2.15
+from plays.ai_model import train_model
+
+dataset_path = r"C:\Users\adm.gabriel\Desktop\projeto\vidafacil\dataset"  #python, treinar ia 
+train_model(dataset_path, epochs=10)

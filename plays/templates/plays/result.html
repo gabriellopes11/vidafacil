@@ -1,27 +1,83 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-  <meta charset="UTF-8">
-  <title>Resultado da Jogada</title>
-  <style>
-    body { font-family: Arial; text-align: center; padding: 50px; background: #f9f9f9; }
-    .resultado { font-size: 28px; margin-top: 30px; }
-    .passe { color: #007BFF; }
-    .corrida { color: #28a745; }
-    a { margin-top: 20px; display: inline-block; text-decoration: none; color: #333; }
-  </style>
+    <meta charset="UTF-8">
+    <title>Resultados da Análise</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f7f7f7;
+        }
+        h1 {
+            color: #333;
+        }
+        table {
+            width: 80%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #f4f4f4;
+            color: #555;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        a {
+            text-decoration: none;
+            color: #007bff;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .ok {
+            color: green;
+            font-weight: bold;
+        }
+        .fail {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
-  <h1>Resultado da Jogada</h1>
-  <p class="resultado {% if play.result == 'passe' %}passe{% else %}corrida{% endif %}">
-    {% if play.result %}
-      🏈 Esta jogada foi classificada como: {{ play.result|title }}
-    {% else %}
-      ⚠️ Não foi possível analisar a jogada
-    {% endif %}
-  </p>
+    <h1>📊 Resultados da Análise de Jogadas</h1>
 
-  <a href="/">⬅️ Enviar nova jogada</a> |
-  <a href="{% url 'stats' %}">📊 Ver estatísticas</a>
+    {% if plays %}
+        <table>
+            <tr>
+                <th>Nome do Vídeo</th>
+                <th>Resultado Detectado</th>
+            </tr>
+            {% for play in plays %}
+            <tr>
+                <td>{{ play.video.name|default:"(sem nome)" }}</td>
+                <td>
+                    {% if play.result == 'passe' %}
+                        <span class="ok">Passe</span>
+                    {% elif play.result == 'corrida' %}
+                        <span class="fail">Corrida</span>
+                    {% else %}
+                        <span style="color:gray;">Indefinido</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Nenhum vídeo analisado.</p>
+    {% endif %}
+
+    <br>
+    <a href="/">⬅️ Enviar novos vídeos</a> |
+    <a href="/stats/">📈 Ver estatísticas</a>
 </body>
 </html>

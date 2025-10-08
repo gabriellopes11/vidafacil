@@ -1,8 +1,9 @@
 <h1>Upload de Jogada</h1>
-<form method="post" enctype="multipart/form-data">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Enviar</button>
+<form action="/" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="video">Envie seus vídeos:</label><br><br>
+    <input type="file" name="videos" multiple accept="video/mp4"><br><br>
+    <button type="submit">Analisar</button>
 </form>
 
 <br>
