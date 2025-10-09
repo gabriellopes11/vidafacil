@@ -4,80 +4,102 @@
     <meta charset="UTF-8">
     <title>Resultados da Análise</title>
     <style>
+        /* Reset e corpo */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            background-color: #f7f7f7;
-        }
-        h1 {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f2f5;
+            padding: 40px;
             color: #333;
         }
-        table {
-            width: 80%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            background: #fff;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
         }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
+
+        /* Cards de resultado */
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .card {
+            background: #fff;
+            padding: 20px;
+            width: 250px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
             text-align: center;
         }
-        th {
-            background-color: #f4f4f4;
-            color: #555;
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
         }
-        tr:hover {
-            background-color: #f9f9f9;
+
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #34495e;
         }
-        a {
+
+        .result {
+            font-size: 20px;
+            font-weight: bold;
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .ok { background-color: #d4edda; color: #155724; }
+        .fail { background-color: #f8d7da; color: #721c24; }
+        .undef { background-color: #e2e3e5; color: #6c757d; }
+
+        /* Links */
+        .links {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .links a {
             text-decoration: none;
             color: #007bff;
+            margin: 0 15px;
+            font-weight: bold;
         }
-        a:hover {
+        .links a:hover {
             text-decoration: underline;
-        }
-        .ok {
-            color: green;
-            font-weight: bold;
-        }
-        .fail {
-            color: red;
-            font-weight: bold;
         }
     </style>
 </head>
 <body>
+
     <h1>📊 Resultados da Análise de Jogadas</h1>
 
     {% if plays %}
-        <table>
-            <tr>
-                <th>Nome do Vídeo</th>
-                <th>Resultado Detectado</th>
-            </tr>
+        <div class="card-container">
             {% for play in plays %}
-            <tr>
-                <td>{{ play.video.name|default:"(sem nome)" }}</td>
-                <td>
-                    {% if play.result == 'passe' %}
-                        <span class="ok">Passe</span>
-                    {% elif play.result == 'corrida' %}
-                        <span class="fail">Corrida</span>
-                    {% else %}
-                        <span style="color:gray;">Indefinido</span>
+            <div class="card">
+                <h2>{{ play.video.name|default:"(sem nome)" }}</h2>
+                <div class="result
+                    {% if play.result == 'passe' %}ok{% elif play.result == 'corrida' %}fail{% else %}undef{% endif %}">
+                    {% if play.result == 'passe' %}Passe
+                    {% elif play.result == 'corrida' %}Corrida
+                    {% else %}Indefinido
                     {% endif %}
-                </td>
-            </tr>
+                </div>
+            </div>
             {% endfor %}
-        </table>
+        </div>
     {% else %}
-        <p>Nenhum vídeo analisado.</p>
+        <p style="text-align:center; font-size:18px;">Nenhum vídeo analisado.</p>
     {% endif %}
 
-    <br>
-    <a href="/">⬅️ Enviar novos vídeos</a> |
-    <a href="/stats/">📈 Ver estatísticas</a>
+    <div class="links">
+        <a href="/">⬅️ Enviar novos vídeos</a>
+        <a href="/stats/">📈 Ver estatísticas</a>
+    </div>
+
 </body>
 </html>
